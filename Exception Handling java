@@ -1,0 +1,67 @@
+import java.io.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+// 4. Custom Exception (Checked Exception)
+class InvalidAgeException extends Exception {
+    public InvalidAgeException(String message) {
+        super(message);
+    }
+}
+
+public class ExceptionDemo {
+
+    // Logger for proper logging
+    private static final Logger logger = Logger.getLogger(ExceptionDemo.class.getName());
+
+    public static void main(String[] args) {
+
+        // 1 & 2. Runtime Exception + try-catch
+        try {
+            int result = 10 / 0; // ArithmeticException
+        } catch (ArithmeticException e) {
+            logger.log(Level.SEVERE, "Division by zero error", e);
+        }
+
+        // 3. finally block
+        BufferedReader reader = null;
+        try {
+            reader = new BufferedReader(new FileReader("test.txt")); // Checked Exception
+            System.out.println(reader.readLine());
+        } catch (IOException e) {
+            logger.log(Level.SEVERE, "File reading failed", e);
+        } finally {
+            try {
+                if (reader != null) {
+                    reader.close(); // cleanup
+                }
+            } catch (IOException e) {
+                logger.log(Level.SEVERE, "Failed to close file", e);
+            }
+        }
+
+        // 5. Throw exception manually
+        try {
+            checkAge(16);
+        } catch (InvalidAgeException e) {
+            logger.log(Level.WARNING, e.getMessage());
+        }
+
+        // 6. Unchecked exception example
+        try {
+            String s = null;
+            System.out.println(s.length()); // NullPointerException
+        } catch (NullPointerException e) {
+            logger.log(Level.SEVERE, "Null value accessed", e);
+        }
+    }
+
+    // Method throwing checked exception
+    static void checkAge(int age) throws InvalidAgeException {
+        if (age < 18) {
+            // 7. Meaningful error message
+            throw new InvalidAgeException("Age must be 18 or above to proceed");
+        }
+        System.out.println("Age is valid");
+    }
+}
